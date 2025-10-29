@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Book Your Phone - MobileWorld</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="anas">
+
+  <header>
+    <div class="logo">
+      <img src="images/ss.jpg" alt="Mobile logo">
+      <h1>MobileWorld</h1>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="form.html">Login</a>
+      <a href="contact.html">Contact</a>
+      <a href="products.html">Products</a>
+      <a href="book.html" class="active">Book</a>
+    </nav>
+  </header>
+
+  <main class="book-page">
+    <div class="book-header">
+      <h2>Book Your Phone</h2>
+      <p>Please fill out the form below so we can prepare your device or arrange delivery. We’ll contact you to confirm your booking.</p>
+    </div>
+
+    <form id="bookingForm" class="book-form">
+      <div class="full">
+        <label for="fullName">Full Name</label>
+        <input id="fullName" name="fullName" type="text" placeholder="Your full name" required>
+      </div>
+
+      <div>
+        <label for="phone">Phone Number</label>
+        <input id="phone" name="phone" type="tel" placeholder="+966 500 123 456" required>
+      </div>
+
+      <div>
+        <label for="email">Email Address</label>
+        <input id="email" name="email" type="email" placeholder="you@example.com">
+      </div>
+
+      <div>
+        <label for="deviceType">Device Type</label>
+        <select id="deviceType" name="deviceType" required>
+          <option value="">Select Type</option>
+          <option>Smartphone</option>
+          <option>Feature Phone</option>
+          <option>Tablet</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="model">Model</label>
+        <input id="model" name="model" type="text" placeholder="e.g., iPhone 15 Pro" required>
+      </div>
+
+      <div class="full">
+        <label for="specs">Specifications</label>
+        <textarea id="specs" name="specs" placeholder="e.g., 256GB, Black, 12GB RAM"></textarea>
+      </div>
+
+      <div>
+        <label for="price">Expected Price (USD)</label>
+        <input id="price" name="price" type="number" min="0" step="0.01" placeholder="e.g., 1199">
+      </div>
+
+      <div class="full">
+        <label for="pickup">Your Address</label>
+        <input id="pickup" name="pickup" type="text" placeholder="Where do you live?">
+      </div>
+
+      <div class="full">
+        <label for="delivery">Delivery Address</label>
+        <input id="delivery" name="delivery" type="text" placeholder="Where should we deliver your phone?" required>
+      </div>
+
+      <div>
+        <label for="date">Preferred Delivery Date</label>
+        <input id="date" name="date" type="date">
+      </div>
+
+      <div>
+        <label for="time">Preferred Time</label>
+        <input id="time" name="time" type="time">
+      </div>
+
+      <div class="full">
+        <label for="note">Additional Notes</label>
+        <textarea id="note" name="note" placeholder="Any extra details..."></textarea>
+      </div>
+
+      <div class="full actions">
+        <button type="button" id="previewBtn" class="btn btn-ghost">Preview Booking</button>
+        <button type="submit" class="btn btn-primary">Send Booking</button>
+      </div>
+    </form>
+
+    <div id="summary" class="summary">
+      <h4>Your Booking Summary</h4>
+      <div id="summaryContent"></div>
+      <p>After confirming, an email window will open with your booking details.</p>
+      <div class="summary-actions">
+        <button id="confirmSend" class="btn btn-primary">Confirm & Send</button>
+        <button id="editBtn" class="btn btn-ghost">Edit</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 MobileWorld. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const form = document.getElementById('bookingForm');
+    const previewBtn = document.getElementById('previewBtn');
+    const summary = document.getElementById('summary');
+    const summaryContent = document.getElementById('summaryContent');
+    const confirmSend = document.getElementById('confirmSend');
+    const editBtn = document.getElementById('editBtn');
+
+    function collectData() {
+      const data = {};
+      const formData = new FormData(form);
+      for (const [k, v] of formData.entries()) data[k] = v || '-';
+      return data;
+    }
+
+    function showSummary(data) {
+      const html = `
+        <p><strong>Name:</strong> ${data.fullName}</p>
+        <p><strong>Phone:</strong> ${data.phone}</p>
+        <p><strong>Email:</strong> ${data.email}</p>
+        <hr>
+        <p><strong>Device:</strong> ${data.deviceType}</p>
+        <p><strong>Model:</strong> ${data.model}</p>
+        <p><strong>Specs:</strong> ${data.specs}</p>
+        <p><strong>Price:</strong> ${data.price ? data.price + ' USD' : '-'}</p>
+        <hr>
+        <p><strong>From:</strong> ${data.pickup}</p>
+        <p><strong>To:</strong> ${data.delivery}</p>
+        <p><strong>Date:</strong> ${data.date || '-'}</p>
+        <p><strong>Time:</strong> ${data.time || '-'}</p>
+        <p><strong>Notes:</strong> ${data.note}</p>
+      `;
+      summaryContent.innerHTML = html;
+      summary.style.display = 'block';
+      window.scrollTo({ top: summary.offsetTop - 20, behavior: 'smooth' });
+    }
+
+    previewBtn.addEventListener('click', () => {
+      if (!form.checkValidity()) return form.reportValidity();
+      const data = collectData();
+      showSummary(data);
+    });
+
+    editBtn.addEventListener('click', () => {
+      summary.style.display = 'none';
+    });
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!form.checkValidity()) return form.reportValidity();
+      const data = collectData();
+      const subject = encodeURIComponent('New Phone Booking from ' + data.fullName);
+      const body = encodeURIComponent(
+        `Booking Request:\n\nName: ${data.fullName}\nPhone: ${data.phone}\nEmail: ${data.email}\n\nDevice: ${data.deviceType}\nModel: ${data.model}\nSpecs: ${data.specs}\nPrice: ${data.price} USD\n\nAddress: ${data.pickup}\nDelivery: ${data.delivery}\nDate: ${data.date}\nTime: ${data.time}\n\nNotes: ${data.note}`
+      );
+      window.location.href = `mailto:help@mobileworld.com?subject=${subject}&body=${body}`;
+    });
+
+    confirmSend.addEventListener('click', () => form.requestSubmit());
+  </script>
+</body><footer class="footer-tips">
+  <div class="footer-left">
+    <h3>💡 Shopping Tips for You</h3>
+    <ul>
+      <li>✔ Always compare phone models before booking.</li>
+      <li>✔ Check storage and battery specs that fit your daily use.</li>
+      <li>✔ Ask our support team — we’re happy to help you choose the best option.</li>
+      <li>✔ Enjoy safe delivery and verified warranty with every purchase.</li>
+    </ul>
+    <p class="thank-text">
+      Thank you for choosing <strong>MobileWorld</strong> — your trusted mobile destination 💙
+    </p>
+  </div>
+
+  <div class="footer-right">
+    <div class="color-block block1"></div>
+    <div class="color-block block2"></div>
+    <div class="color-block block3"></div>
+  </div>
+
+  <p class="copy">&copy; 2025 MobileWorld. All rights reserved.</p>
+</footer>
+</html>
